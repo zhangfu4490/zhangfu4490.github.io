@@ -1,0 +1,17 @@
+{
+  "name": "cockpit-notes",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node serve.mjs",
+    "test": "node check.mjs",
+    "deploy": "npm run build && npm test && node publish.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.4"
+  }
+}
