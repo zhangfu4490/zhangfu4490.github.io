@@ -14,7 +14,7 @@ document.addEventListener('click', event => {
 one('.theme').onclick = () => {
   const theme = page.dataset.theme === 'dark' ? 'light' : 'dark'
   page.dataset.theme = theme
-  try {localStorage.setItem('cockpit-theme', theme)} catch {}
+  try {localStorage.setItem('ink-theme', theme)} catch {}
 }
 const dialog = one('#search')
 const input = one('#search input')
@@ -127,28 +127,48 @@ if(toc.length){
  sync()
 }
 
-
-all('.calc').forEach(form=>{
-  const out=form.querySelector('output')
-  const format=n=>n.toLocaleString('en-US',{maximumFractionDigits:6})
-  const show=()=>{
-    if(!form.checkValidity()){
-      out.textContent='请检查输入范围，并确保数值符合步长要求。'
-      return
-    }
-    const n=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))
-    if(form.dataset.kind==='audio'){
-      const cycles=n.slots*n.bits
-      out.textContent=`每帧 ${cycles} 个时钟，BCLK 为 ${format(n.rate*cycles/1e6)} MHz`
-    }else{
-      const frame=n.stride*n.height*1.5
-      const pool=frame*n.streams*n.buffers/2**20
-      const bw=frame*n.streams*n.fps/1e6
-      out.textContent=`单帧 ${format(frame)} B，缓冲池 ${format(+pool.toFixed(3))} MiB，持续写入 ${format(+bw.toFixed(3))} MB/s`
-    }
+const calc=one('#cpu')
+if(calc){
+  const out=calc.querySelector('output')
+  const initial=out.textContent
+  const format=val=>Number(val.toFixed(3))+'%'
+  function snapshot(line){
+    const [label,...values]=line.trim().split(/\s+/)
+    if(label!=='cpu'||values.length<8||!values.every(x=>/^\d+$/.test(x)&&Number.isSafeInteger(+x)))return null
+    return values.slice(0,8).map(Number)
   }
-  form.oninput=show
-  form.onreset=()=>setTimeout(show,0)
-  form.onsubmit=e=>e.preventDefault()
-  show()
-})
+  function calculate(){
+    const v=Object.fromEntries(new FormData(calc))
+    if(!v.before&&!v.after)return initial
+    const from=snapshot(v.before),to=snapshot(v.after)
+    if(!from||!to)return '请输入两行以 cpu 开头的汇总值，每行至少包含八个非负整数。'
+    const delta=to.map((x,i)=>x-from[i])
+    if(delta.some(x=>x<0))return '计数器出现回退，请检查采样顺序或重新采样。'
+    const total=delta.reduce((sum,x)=>sum+x,0)
+    if(!total||!Number.isSafeInteger(total))return '总时间增量为零或超出可用范围，请重新采样。'
+    const busy=total-delta[3]-delta[4]-delta[7]
+    const parts=[`系统忙碌率 ${format(100*busy/total)}（${busy} / ${total} tick）`]
+    if([v.p0,v.p1,v.duration,v.hz].some(Boolean)||[...calc.querySelectorAll('input[type=number]')].some(el=>el.validity.badInput)){
+      const valid=[v.p0,v.p1].every(x=>x!==''&&Number.isSafeInteger(+x)&&+x>=0)
+      if(!valid||+v.p1<+v.p0)return '请填齐进程起止计数，确认数值为非负整数且没有回退。'
+      const diff=+v.p1-(+v.p0)
+      if(diff>total)return '进程增量超过整机总量，请检查窗口、单位和采样范围。'
+      parts.push('进程占整机 '+format(100*diff/total))
+      if(v.duration||v.hz||calc.elements.duration.validity.badInput||calc.elements.hz.validity.badInput){
+        const perCpu=Number(v.duration)*Number(v.hz)
+        if(!(perCpu>0&&Number.isFinite(perCpu)&&Number.isSafeInteger(+v.hz)&&+v.hz>0&&Number.isFinite(100*diff/perCpu)))return '请提供正数窗口长度和正整数的每秒 tick 数。'
+        parts.push('进程单核口径 '+format(100*diff/perCpu))
+      }
+    }
+    return parts.join('  ·  ')
+  }
+  function update(){out.textContent=calculate()}
+  calc.addEventListener('input',update)
+  calc.addEventListener('reset',()=>{out.textContent=initial})
+  calc.addEventListener('submit',e=>e.preventDefault())
+  calc.querySelector('.example').onclick=()=>{
+    const values={before:'cpu  1000 20 300 5000 40 20 20 0 0 0',after:'cpu  1240 20 400 5400 70 30 40 0 0 0',p0:650,p1:950,duration:2,hz:100}
+    for(const [key,val] of Object.entries(values)) calc.elements.namedItem(key).value=val
+    update()
+  }
+}

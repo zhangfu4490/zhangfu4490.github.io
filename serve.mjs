@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {extname,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('./docs/',import.meta.url))
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.xml':'application/xml','.svg':'image/svg+xml','.txt':'text/plain'}
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.xml':'application/xml','.svg':'image/svg+xml','.txt':'text/plain','.woff2':'font/woff2','.png':'image/png'}
 const port=Number(process.env.PORT||4173)
 createServer(async(req,res)=>{
   try{

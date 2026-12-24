@@ -1,16 +1,17 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 import {fileURLToPath} from 'node:url'
-import {resolve} from 'node:path'
+
 process.chdir(fileURLToPath(new URL('./docs/',import.meta.url)))
 const files=readdirSync('.',{recursive:true})
 const site=JSON.parse(readFileSync('../site.json','utf8'))
 const read=f=>readFileSync(f,'utf8')
 const origin=new URL(site.url)
+for (const asset of ['brush.woff2','OFL.txt','landscape.png'])assert.ok(existsSync('assets/'+asset),asset)
 let total=0
 for(const file of files.filter(f=>f.endsWith('.html'))){
  const html=read(file)
- assert.ok(html.includes('data-theme="dark"'),file+' must default to dark mode')
+ assert.ok(html.includes('data-theme="light"'),file+' must default to ink on paper')
  assert.equal((html.match(/<h1>/g)||[]).length,1,file+' should have a single h1')
  assert.ok(html.includes('<title>')&&!html.includes('undefined')&&!html.includes('127.0.0.1'),file)
  assert.ok(!/file:\/\/|[a-z]:\\Users\\|gh[pousr]_[A-Za-z0-9]{20}/i.test(html),'Local-only information in '+file)
