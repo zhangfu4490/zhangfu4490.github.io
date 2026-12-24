@@ -10,6 +10,7 @@ const origin=new URL(site.url)
 let total=0
 for(const file of files.filter(f=>f.endsWith('.html'))){
  const html=read(file)
+ assert.ok(html.includes('data-theme="dark"'),file+' must default to dark mode')
  assert.equal((html.match(/<h1>/g)||[]).length,1,file+' should have a single h1')
  assert.ok(html.includes('<title>')&&!html.includes('undefined')&&!html.includes('127.0.0.1'),file)
  assert.ok(!/file:\/\/|[a-z]:\\Users\\|gh[pousr]_[A-Za-z0-9]{20}/i.test(html),'Local-only information in '+file)

@@ -15,5 +15,13 @@ if(git('diff','--cached','--name-only')) {
   console.log(git('diff','--cached','--stat'))
   console.log(git('commit','-m','Update blog posts and rebuild GitHub Pages'))
 }
-execFileSync('git',['push','origin','main'],{stdio:'inherit'})
+const local=git('rev-parse','HEAD')
+try{
+  execFileSync('git',['push','--quiet','origin','main'],{stdio:'inherit'})
+}catch(error){
+  // Some clients can exit after the server accepted the update.
+  const remote=git('ls-remote','--heads','origin','refs/heads/main').split(/\s+/)[0]
+  if(remote!==local)throw error
+  console.warn('Git 返回非零状态，已确认远端 main 与本地提交一致。')
+}
 console.log('已推送到 GitHub，发布进度见 '+origin.replace(/\.git$/,'')+'/actions')
