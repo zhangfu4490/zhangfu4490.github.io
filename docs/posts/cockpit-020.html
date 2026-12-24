@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>020 · Orin X、8295 与 TC397 之间的消息时效 · 座舱手记</title><meta name="description" content="在三处理器假设方案中，让感知端交付带源时间的对象列表，座舱端生成视图，控制端记录电源与运行状态。先约定谁判断数据过期。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-020.html"><meta property="og:type" content="article"><meta property="og:title" content="020 · Orin X、8295 与 TC397 之间的消息时效 · 座舱手记"><meta property="og:description" content="在三处理器假设方案中，让感知端交付带源时间的对象列表，座舱端生成视图，控制端记录电源与运行状态。先约定谁判断数据过期。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-020.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E8%BD%A6%E8%BA%AB%E4%B8%8E%E5%9F%9F%E6%8E%A7"><span class="chip">车身与域控</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>020 · Orin X、8295 与 TC397 之间的消息时效</h1><div class="summary">在三处理器假设方案中，让感知端交付带源时间的对象列表，座舱端生成视图，控制端记录电源与运行状态。先约定谁判断数据过期。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-09-vehicle.html#q020">第 09 章　车身网络与舱驾分工</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-020.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-020.svg" alt="Orin感知与TC397状态的汇合关系" width="940" height="340"></a><figcaption>图 020　Orin感知与TC397状态的汇合关系 · 分析示意</figcaption></figure><p>沿链路保留采集时间、模型结束时间、发送时间和显示时间。设定年龄上限后，对最新到达的消息也做时效检查。重启事件单独带代号，避免新旧序号交叉。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://developer.nvidia.com/drive/agx/">NVIDIA｜DRIVE AGX 平台</a></strong></p>
+<p>NVIDIA DRIVE AGX 提供车辆计算开发平台。与独立座舱处理器组合时，公开平台能力不能替代应用消息约定，特别是时间戳代表采集还是推理完成。</p>
+<p>模拟一批乱序对象。记录采集序号、网关到达序号和画面使用序号。若新画面倒退，检查是否把到达顺序当成采集顺序。</p>
+<h2 id="part-3">实算 · 消息经过网络后是否仍有效</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为网络等待（ms），y 为结果年龄（ms），z 为超出 80 ms 标志。</p>
+<pre><code class="language-python">for x in [3, 17, 29, 42]:
+    y = 33+x+18
+    z = int(y&gt;80)
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">网络等待（ms）</th>
+<th align="right">结果年龄（ms）</th>
+<th align="right">超出 80 ms 标志</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">3</td>
+<td align="right">54</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">17</td>
+<td align="right">68</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">29</td>
+<td align="right">80</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">42</td>
+<td align="right">93</td>
+<td align="right">1</td>
+</tr>
+</tbody></table></div>
+<p>假定感知用 33 ms，接收至画面用 18 ms。网络等待 29 ms 刚好达到示例边界，42 ms 时超出 13 ms。对迟到对象应按产品定义提示状态，不能悄悄把旧结果当作当前帧。</p>
+<h2 id="part-4">现场复核</h2>
+<p>把过期上限设为 80 ms，采集和末端处理固定消耗 51 ms，链路只剩 29 ms。分别输入刚好等于边界和多出一毫秒的样本，验证比较条件。时钟误差大于一毫秒时，应将边缘样本单独列出。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://developer.nvidia.com/drive/agx/">32　NVIDIA｜DRIVE AGX 平台</a></li>
+<li><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">01　Thundercomm｜SA8295P 开发平台规格</a></li>
+<li><a href="https://www.infineon.com/assets/row/public/documents/10/44/infineon-applicationkitmanual-tc3x7-usermanual-en.pdf">30　Infineon｜TC3X7 开发套件</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-021.html">021　征程 5 结果叠加中的裁切、缩放与镜像</a>　·　<a href="cockpit-087.html">087　TC397 状态同步中的偶数次变化与漏报</a></p>
+</div><div class="tags"><button data-term="车身网络与舱驾分工"># 车身网络与舱驾分工</button><button data-term="TC397"># TC397</button><button data-term="NVIDIA"># NVIDIA</button></div></article>
+ <a class="next" href="../posts/cockpit-021.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>021 · 征程 5 结果叠加中的裁切、缩放与镜像</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 消息经过网络后是否仍有效</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

@@ -28,7 +28,7 @@ const posts=readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{
  const body=html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ')
  const count=(body.match(/[\u3400-\u9fff]|[A-Za-z0-9]+/g)||[]).length
  return {...obj,slug,href:'posts/'+slug+'.html',tags:(obj.tags||'').split(/[,，]/).map(s=>s.trim()).filter(Boolean),minutes:Math.max(1,Math.ceil(count/290)),html,toc,body}
-}).sort((a,b)=>b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug))
+}).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.slug==='sa8295p-00-index')-Number(a.slug==='sa8295p-00-index')||a.slug.localeCompare(b.slug))
 if(!posts.length)throw Error('No articles')
 const categories=[...new Set(posts.map(p=>p.category))]
 const out='docs/'
@@ -55,22 +55,23 @@ const icons={
 }
 const icon=k=>`<svg class="ico ${k}" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`
 const searchData=JSON.stringify(posts.map(({href,title,summary,category,tags,body})=>({href,title,summary,category,tags,body}))).replaceAll('<','\\u003c')
+save('assets/search.js','window.cockpitSearch='+searchData+';\n')
 const page=(file,name,desc,active,content)=>{
  const root=file==='404.html'?base:file.includes('/')?'../':'./'
  const home=root+'index.html'
  const nav=[['首页',home],['文章',home+'#articles'],['归档',root+'archive.html'],['关于',root+'about.html']]
  const full=name?esc(name)+' · '+title:title+' · '+esc(site.headline+site.accent)
  const canon=esc(base+(file==='index.html'?'':file))
- const brand=`<a class="brand" href="${home}"><img width="36" height="36" src="${root}assets/logo.svg?v=ink1" alt="">${author||title}</a>`
+ const brand=`<a class="brand" href="${home}"><img width="36" height="36" src="${root}assets/logo.svg?v=ink118b" alt="">${author||title}</a>`
  save(file,`<!doctype html>
 <html lang="zh-CN" data-theme="light"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${full}</title><meta name="description" content="${esc(desc)}"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="${canon}"><meta property="og:type" content="${file.includes('/')?'article':'website'}"><meta property="og:title" content="${full}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <link rel="alternate" type="application/rss+xml" title="${title}" href="${root}feed.xml">
-<link rel="icon" href="${root}assets/logo.svg?v=ink1" type="image/svg+xml">
+<link rel="icon" href="${root}assets/logo.svg?v=ink118b" type="image/svg+xml">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
-<link rel="stylesheet" href="${root}assets/style.css?v=ink1"><script defer src="${root}assets/main.js?v=ink1"></script></head>
+<link rel="stylesheet" href="${root}assets/style.css?v=ink118b"><script defer src="${root}assets/search.js?v=ink118b"></script><script defer src="${root}assets/main.js?v=ink118b"></script></head>
 <body data-root="${root}"><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="wrap bar">${brand}
 <nav id="nav" aria-label="主导航">${nav.map(([label,target],i)=>`<a href="${target}"${i===active?' aria-current="page"':''}>${label}</a>`).join('')}</nav>
@@ -82,7 +83,6 @@ ${git?`<a class="profile" href="${git}" aria-label="GitHub 个人主页">${icon(
 </div></header><main id="main">${content}</main>
 <footer><div class="wrap foot"><span>© ${new Date().getFullYear()} ${author||title}</span><div>${git?`<a href="${git}">GitHub ${icon('out')}</a>`:''}<a href="${root}feed.xml">${icon('rss')} RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
 <dialog id="search" aria-label="搜索文章"><div class="query">${icon('search')}<input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索">${icon('close')}</button></div><div id="results" aria-live="polite"></div></dialog>
-<script type="application/json" id="data">${searchData}</script>
 </body></html>`)
 }
 const readtime=p=>`<time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><i></i>${p.minutes} 分钟阅读`

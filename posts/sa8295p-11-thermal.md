@@ -6,7 +6,7 @@ tags: SA8295P, 热管理, Android, Perfetto
 summary: 把交互延迟、热状态和工作队列放进同一个观察窗口，设计一组能区分热降载与任务积压的试验。
 ---
 
-[118 问总目录](sa8295p-00-index.html)　/　第 11 篇　/　[本篇 9 个问题](#part-4)
+[118 篇总目录](sa8295p-00-index.html)　/　第 11 章　/　[本章 9 篇文章](#part-4)
 
 ## 先固定散热边界
 
@@ -47,81 +47,43 @@ Android 热状态用于表达系统认定的热压力。不同厂商对传感器
 
 <details><summary>查看参考答案</summary><p>第 990 项，序号从 1 开始。还应列出样本数和最慢样本，避免漏掉少量严重卡顿。</p></details>
 
-## 工程问答
+## 本章技术文章
 
-[006 Arm 内核与工艺如何影响能效判断](#q006)　·　[035 SA8775P 与 SA8295P 怎样测缓存影响](#q035)　·　[037 5G 上传与本地 AI 如何分配热预算](#q037)　·　[067 怎样找到可长期维持的负载上限](#q067)　·　[069 制程对比怎样避开型号误差](#q069)　·　[073 如何读懂 30 TOPS 和 5 nm 两个标签](#q073)　·　[088 标称峰值与持续推理相差多大](#q088)　·　[106 怎么核对理想 L9 的供电拆解说法](#q106)　·　[115 SA8155P 驻车录像怎样算一夜用电](#q115)
-
-<h3 id="q006" style="scroll-margin-top:105px;margin-top:2em">006　Arm 内核与工艺如何影响能效判断</h3>
+<h3 id="q006" class="chapter-entry"><a href="cockpit-006.html">006　Arm 平台短任务的能效与空闲成本</a></h3>
 
 指令集说明程序如何运行，工艺名称也无法单独给出完成一次任务需要多少能量。应固定画质、输出质量和温度区间，计算任务时段的能量。
 
-若路径 A 平均 8 W、持续 2 s，路径 B 平均 6 W、持续 3 s，两者分别用 16 J 和 18 J。比较前统一是否扣除待机功耗。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　·　[返回本篇问题](#part-4)
-
-<h3 id="q035" style="scroll-margin-top:105px;margin-top:2em">035　SA8775P 与 SA8295P 怎样测缓存影响</h3>
+<h3 id="q035" class="chapter-entry"><a href="cockpit-035.html">035　SA8775P 与 SA8295P 的缓存失效成本</a></h3>
 
 外观相同的图形任务可能受 CPU 缓存、GPU 排队或内存争用限制。把工作集从小到大逐级扩大，保持访问方式和总操作量可比。
 
-依次回放 1、4、16、64 MiB 的数据集。若每次访问耗时出现拐点，同时记录频率和内存流量。仅凭拐点不能断言缓存容量。
-
-[资料 25](https://www.thundercomm.com/product/sa8255p-sa8775p-automotive-development-platform/)　[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 22](https://perfetto.dev/docs/data-sources/cpu-scheduling)　·　[返回本篇问题](#part-4)
-
-<h3 id="q037" style="scroll-margin-top:105px;margin-top:2em">037　5G 上传与本地 AI 如何分配热预算</h3>
+<h3 id="q037" class="chapter-entry"><a href="cockpit-037.html">037　5G 上行和本地推理并发时的热负载</a></h3>
 
 网络上传、模型计算和显示进入同一壳体后，热压力由多种负载共同形成。把必须持续的任务和可延期的后台任务分开记录。
 
-依次比较仅上传、仅推理和两者并行，逐分钟记录处理量、温度和热状态。项目规定必须保持的功能另列通过条件，保留所有保护机制。
-
-[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　[资料 26](https://www.qualcomm.com/news/releases/2023/01/qualcomm-unveils-snapdragon-ride-flex---the-automotive-industry-)　·　[返回本篇问题](#part-4)
-
-<h3 id="q067" style="scroll-margin-top:105px;margin-top:2em">067　怎样找到可长期维持的负载上限</h3>
+<h3 id="q067" class="chapter-entry"><a href="cockpit-067.html">067　多窗口并发时的冷态峰值与稳态上限</a></h3>
 
 给同一场景逐步增加独立视频窗口，记录每级实际输出帧率、热状态和内存压力。升档时保留足够的稳定观察时间。
 
-若第四个窗口打开后前三个窗口全部降帧，退回三个再测。区分可瞬时启动的数量、满足质量的数量和长时间可维持的数量。
-
-[资料 07](https://perfetto.dev/docs/data-sources/frametimeline)　[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　·　[返回本篇问题](#part-4)
-
-<h3 id="q069" style="scroll-margin-top:105px;margin-top:2em">069　制程对比怎样避开型号误差</h3>
+<h3 id="q069" class="chapter-entry"><a href="cockpit-069.html">069　跨制程平台的每千帧能耗与持续性能</a></h3>
 
 联发科产品列表可查到 MT8678。若资料写成 MT8687，先单独保留这个名称，不能直接套用前者的能效数据。
 
-对已确认的平台，在相同亮度与负载下积分输入功率。若半小时平均多消耗 4 W，额外用电为 2 Wh。估算整车影响还要知道其他负载。
-
-[资料 43](https://www.mediatek.com/zh-cn/products/dimensity-auto/cockpit-platforms)　[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　·　[返回本篇问题](#part-4)
-
-<h3 id="q073" style="scroll-margin-top:105px;margin-top:2em">073　如何读懂 30 TOPS 和 5 nm 两个标签</h3>
+<h3 id="q073" class="chapter-entry"><a href="cockpit-073.html">073　30 TOPS 与 5 nm 背后的整机推理成本</a></h3>
 
 把这两个数字当成待验证的宣传口径。前者需要精度、计数方法与工作频率，后者没有描述整机散热和外围耗电。
 
-假设同一任务每秒稳定完成 40 次，板级平均功率为 10 W，则每次分摊 0.25 J。只在任务质量相同、功率边界相同的条件下对比。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　·　[返回本篇问题](#part-4)
-
-<h3 id="q088" style="scroll-margin-top:105px;margin-top:2em">088　标称峰值与持续推理相差多大</h3>
+<h3 id="q088" class="chapter-entry"><a href="cockpit-088.html">088　从模型完成量估算加速后端的有效吞吐</a></h3>
 
 假设宣传峰值为 30 TOPS，某模型以相同计数口径每次需 60 GOP，每秒完成 25 次，则实际完成的是 1.5 TOPS 等效工作量。
 
-两者相除为 5%。这只是简化比值，不能直接称为硬件利用率。先核对精度、稀疏性、算子回退、带宽和空闲窗口。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 23](https://source.android.com/docs/core/power/thermal-mitigation)　·　[返回本篇问题](#part-4)
-
-<h3 id="q106" style="scroll-margin-top:105px;margin-top:2em">106　怎么核对理想 L9 的供电拆解说法</h3>
+<h3 id="q106" class="chapter-entry"><a href="cockpit-106.html">106　理想 L9 供电拆解中的器件数量与电源相数</a></h3>
 
 涉及理想 L9、SA8797 和电源器件数量的说法，要先确认年款、控制器版本和器件标识。高通公开的零跑双芯案例不能代替另一车型的物料证据。
 
-把板上重复电路按负载和供电网分组，区分多相转换、独立电源轨和备用位置。仅靠照片中的芯片颗数无法计算整板功耗。
-
-[资料 27](https://www.qualcomm.com/news/releases/2026/01/leapmotor-and-qualcomm-debuts-world-s-first-automotive-central-c)　[资料 42](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)　·　[返回本篇问题](#part-4)
-
-<h3 id="q115" style="scroll-margin-top:105px;margin-top:2em">115　SA8155P 驻车录像怎样算一夜用电</h3>
+<h3 id="q115" class="chapter-entry"><a href="cockpit-115.html">115　SA8155P 驻车录像一夜能耗的事件积分</a></h3>
 
 把驻车过程分成低功耗等待、唤醒准备、记录和收尾。计入误触发次数，按整机输入端测量。这里的数字只演示计算。
-
-八小时内共记录 12 分钟，记录阶段平均 12 W，其余时间平均 0.5 W，合计 6.3 Wh。若唤醒准备另耗电，需按实际时长再分段。
-
-[资料 28](https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/qul7413_sa8155_productbrief_r4.pdf)　[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 04](https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html)　·　[返回本篇问题](#part-4)
 
 ## 资料与适用范围
 
@@ -141,4 +103,4 @@ Android 热状态用于表达系统认定的热压力。不同厂商对传感器
 - [42　TI｜电源分配网络分析](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)
 - [43　联发科｜天玑汽车座舱系列](https://www.mediatek.com/zh-cn/products/dimensity-auto/cockpit-platforms)
 
-[返回 118 问总目录](sa8295p-00-index.html)
+[返回 118 篇总目录](sa8295p-00-index.html)

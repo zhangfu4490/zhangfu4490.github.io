@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>106 · 理想 L9 供电拆解中的器件数量与电源相数 · 座舱手记</title><meta name="description" content="涉及理想 L9、SA8797 和电源器件数量的说法，要先确认年款、控制器版本和器件标识。高通公开的零跑双芯案例不能代替另一车型的物料证据。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-106.html"><meta property="og:type" content="article"><meta property="og:title" content="106 · 理想 L9 供电拆解中的器件数量与电源相数 · 座舱手记"><meta property="og:description" content="涉及理想 L9、SA8797 和电源器件数量的说法，要先确认年款、控制器版本和器件标识。高通公开的零跑双芯案例不能代替另一车型的物料证据。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-106.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E7%94%B5%E6%BA%90%E4%B8%8E%E8%83%BD%E8%80%97"><span class="chip">电源与能耗</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>106 · 理想 L9 供电拆解中的器件数量与电源相数</h1><div class="summary">涉及理想 L9、SA8797 和电源器件数量的说法，要先确认年款、控制器版本和器件标识。高通公开的零跑双芯案例不能代替另一车型的物料证据。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-11-thermal.html#q106">第 11 章　热管理与驻车能耗</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-106.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-106.svg" alt="器件照片与电路网表的汇合关系" width="940" height="340"></a><figcaption>图 106　器件照片与电路网表的汇合关系 · 分析示意</figcaption></figure><p>假设在一张板图上识别到十二个相同功率级。分析每路采用相同相数、没有空焊且全部独立分组的几种可能。再假定每路向负载提供 6 W，观察错误分组会怎样影响推断。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://www.qualcomm.com/news/releases/2026/01/leapmotor-and-qualcomm-debuts-world-s-first-automotive-central-c">Qualcomm｜双 SA8797P 中央计算案例</a></strong></p>
+<p>零跑 D19 的公开材料明确描述双 SA8797P 的系统对象。把这类已知信息录入拆解台账时，要把车型和消息来源绑定，避免后续表格合并把信息移到理想 L9 一栏。</p>
+<p>把板上重复电路按负载和供电网分组，区分多相转换、独立电源轨和备用位置。仅靠照片中的芯片颗数无法计算整板功耗。</p>
+<h2 id="part-3">实算 · 十二个功率级的不同分组</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为每路相数，y 为假设电源路数，z 为负载合计（W）。</p>
+<pre><code class="language-python">for x in [1, 2, 3, 4]:
+    y = 12//x
+    z = y*6
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">每路相数</th>
+<th align="right">假设电源路数</th>
+<th align="right">负载合计（W）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td align="right">12</td>
+<td align="right">72</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">6</td>
+<td align="right">36</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">24</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">18</td>
+</tr>
+</tbody></table></div>
+<p>相同的十二个位置能对应三路或十二路。功率合计的差距来自分组与固定负载假设，照片本身没有给出负载功率。实际核对应补齐控制器、共用输出网和工作模式。</p>
+<h2 id="part-4">现场复核</h2>
+<p>为照片上的每个可辨认位置保留独立编号。只有在位号、控制关系和共用输出网都有证据时，才将多个功率级归入同一轨。未装选件与无法识别的位置分栏，避免把器件识别置信度误当成测量精度。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://www.qualcomm.com/news/releases/2026/01/leapmotor-and-qualcomm-debuts-world-s-first-automotive-central-c">27　Qualcomm｜双 SA8797P 中央计算案例</a></li>
+<li><a href="https://www.ti.com/lit/an/swpa222a/swpa222a.pdf">42　TI｜电源分配网络分析</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-115.html">115　SA8155P 驻车录像一夜能耗的事件积分</a>　·　<a href="cockpit-088.html">088　从模型完成量估算加速后端的有效吞吐</a></p>
+</div><div class="tags"><button data-term="热管理与驻车能耗"># 热管理与驻车能耗</button><button data-term="SA8797"># SA8797</button><button data-term="SA8797P"># SA8797P</button><button data-term="Qualcomm"># Qualcomm</button></div></article>
+ <a class="next" href="../posts/cockpit-107.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>107 · SA8775P 高速接口的分步接入与吞吐回归</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 十二个功率级的不同分组</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

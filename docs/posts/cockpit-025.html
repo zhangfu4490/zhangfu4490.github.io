@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>025 · RK3588 上的视频原型与量产移植边界 · 座舱手记</title><meta name="description" content="用 RK3588 验证应用时，优先找可跨平台重复的任务，例如地图资源加载和布局计算。设备专用的媒体栈、显示接口与电源管理要另开验证项。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-025.html"><meta property="og:type" content="article"><meta property="og:title" content="025 · RK3588 上的视频原型与量产移植边界 · 座舱手记"><meta property="og:description" content="用 RK3588 验证应用时，优先找可跨平台重复的任务，例如地图资源加载和布局计算。设备专用的媒体栈、显示接口与电源管理要另开验证项。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-025.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E5%B9%B3%E5%8F%B0%E9%80%89%E5%9E%8B"><span class="chip">平台选型</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>025 · RK3588 上的视频原型与量产移植边界</h1><div class="summary">用 RK3588 验证应用时，优先找可跨平台重复的任务，例如地图资源加载和布局计算。设备专用的媒体栈、显示接口与电源管理要另开验证项。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-01-platform.html#q025">第 01 章　芯片、模组与平台选型</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-025.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-025.svg" alt="RK3588板与8295板的路径对照" width="940" height="340"></a><figcaption>图 025　RK3588板与8295板的路径对照 · 分析示意</figcaption></figure><p>保持图像为 1920 × 1080、每秒 30 帧。假设一条路径直接交付紧密排列的八位 4:2:0，另一条交付四字节 RGBA。即使解码时间相同，下游每多一次完整复制都会放大两边的差异。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://www.rock-chips.com/uploads/pdf/2022.8.26/191/Rockchip%20RK3588%20Brief%20Datasheet%20V1.0_20250828.pdf">Rockchip｜RK3588 数据简表</a></strong></p>
+<p>瑞芯微发布的 RK3588 简表列出多媒体功能，第三方板厂仍需决定如何引出接口和交付驱动。用两套平台对照同一段素材时，先核对解码器实际输出的像素布局。</p>
+<p>让原型和目标机处理同一段离线素材。核对输出格式和实际解码路径。如果一边走软件回退，这轮只能对比当前软件组合。</p>
+<h2 id="part-3">实算 · 两种像素格式的单向写入速率</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为每秒帧数，y 为原格式（MB/s），z 为RGBA 写入（MB/s）。</p>
+<pre><code class="language-python">for x in [15, 24, 30, 60]:
+    y = 1920*1080*x*1.5/1e6
+    z = 1920*1080*x*4/1e6
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">每秒帧数</th>
+<th align="right">原格式（MB/s）</th>
+<th align="right">RGBA 写入（MB/s）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">15</td>
+<td align="right">46.656</td>
+<td align="right">124.416</td>
+</tr>
+<tr>
+<td align="right">24</td>
+<td align="right">74.6496</td>
+<td align="right">199.0656</td>
+</tr>
+<tr>
+<td align="right">30</td>
+<td align="right">93.312</td>
+<td align="right">248.832</td>
+</tr>
+<tr>
+<td align="right">60</td>
+<td align="right">186.624</td>
+<td align="right">497.664</td>
+</tr>
+</tbody></table></div>
+<p>表中只算单向写入。若测的是读写总和，先补上读取源面的流量。跑满四路时，检查转换由哪个单元执行、是否产生中间缓冲，避免将平台差异归到解码器。</p>
+<h2 id="part-4">现场复核</h2>
+<p>以同一段 1080p 短片贯穿两套板卡，记录解码输出、缩放输入和合成输入的格式。若原型只在转换到 RGBA 后才能显示，应把中间图面的读写也放进迁移预算。色彩范围和帧序要与原始片段逐帧核对。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://www.rock-chips.com/uploads/pdf/2022.8.26/191/Rockchip%20RK3588%20Brief%20Datasheet%20V1.0_20250828.pdf">37　Rockchip｜RK3588 数据简表</a></li>
+<li><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">01　Thundercomm｜SA8295P 开发平台规格</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-028.html">028　MT8195 预研中的软件支持周期缺口</a>　·　<a href="cockpit-034.html">034　从 Intel 产品代号到独显整机功耗</a></p>
+</div><div class="tags"><button data-term="芯片、模组与平台选型"># 芯片、模组与平台选型</button><button data-term="Rockchip"># Rockchip</button></div></article>
+ <a class="next" href="../posts/cockpit-026.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>026 · 给平台排名做权重敏感性分析</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 两种像素格式的单向写入速率</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

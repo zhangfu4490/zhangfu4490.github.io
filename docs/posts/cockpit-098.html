@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>098 · 反查 67 GB/s 标称值的位宽、频点和单位 · 座舱手记</title><meta name="description" content="若按八个 16 位通道、4266 MT/s 计算，结果是 68.256 GB/s，约 63.57 GiB/s。看到 67 GB/s 时，不能简单解释为十进制与二进制单位差异。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-098.html"><meta property="og:type" content="article"><meta property="og:title" content="098 · 反查 67 GB/s 标称值的位宽、频点和单位 · 座舱手记"><meta property="og:description" content="若按八个 16 位通道、4266 MT/s 计算，结果是 68.256 GB/s，约 63.57 GiB/s。看到 67 GB/s 时，不能简单解释为十进制与二进制单位差异。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-098.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E5%86%85%E5%AD%98%E4%B8%8E%E5%AD%98%E5%82%A8"><span class="chip">内存与存储</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>098 · 反查 67 GB/s 标称值的位宽、频点和单位</h1><div class="summary">若按八个 16 位通道、4266 MT/s 计算，结果是 68.256 GB/s，约 63.57 GiB/s。看到 67 GB/s 时，不能简单解释为十进制与二进制单位差异。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-03-memory.html#q098">第 03 章　内存、带宽与存储容量</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-098.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-098.svg" alt="从通道清单到可用预算" width="940" height="340"></a><figcaption>图 098　从通道清单到可用预算 · 分析示意</figcaption></figure><p>将一次传输宽度写成 128 位即 16 字节。MT/s 已经统计有效传输次数，不能再因为双沿传输而乘二。用 67 GB/s 除以各档理论值，反查若它是实测值需要多高的利用率。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">Thundercomm｜SA8295P 开发平台规格</a></strong></p>
+<p>Thundercomm 的 SA8295P 开发板规格提供了 LPDDR4X 的组织信息。把该板作为参照，能复原一种带宽计算路径，无法据此认定其他模组采用相同颗粒和频点。</p>
+<p>把 67 GB/s 反推到 128 位总线上，得到约 4187.5 MT/s。再查它指实际频点、取整值，还是某次实测吞吐。</p>
+<h2 id="part-3">实算 · 达到 67 GB/s 需要的有效利用率</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为速率（MT/s），y 为峰值带宽（GB/s），z 为所需利用率（%）。</p>
+<pre><code class="language-python">for x in [3200, 4000, 4187.5, 4266]:
+    y = 16*x/1000
+    z = 67/y*100
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">速率（MT/s）</th>
+<th align="right">峰值带宽（GB/s）</th>
+<th align="right">所需利用率（%）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">3200</td>
+<td align="right">51.2</td>
+<td align="right">130.8594</td>
+</tr>
+<tr>
+<td align="right">4000</td>
+<td align="right">64</td>
+<td align="right">104.6875</td>
+</tr>
+<tr>
+<td align="right">4187.5</td>
+<td align="right">67</td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td align="right">4266</td>
+<td align="right">68.256</td>
+<td align="right">98.1599</td>
+</tr>
+</tbody></table></div>
+<p>在 4000 MT/s 下需要超过 100% 的利用率，同口径下可以排除此档。4266 档需要约 98.16%，仍应问清统计的是控制器字节数、缓存命中后的应用吞吐还是厂家标称值。</p>
+<h2 id="part-4">现场复核</h2>
+<p>把数据表的频率列和传输率列分开抄录，检查控制器实际启用的通道数。若总宽度由 128 位变为 96 位，即使仍取 4266 MT/s，理论值也只约 51.19 GB/s。此时纠结单位换算已经无法解释差值。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">01　Thundercomm｜SA8295P 开发平台规格</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-093.html">093　8295 内存换代的兼容性证据和零失败统计</a>　·　<a href="cockpit-112.html">112　从 LPDDR4X 升级 LPDDR5 的位宽折损</a></p>
+</div><div class="tags"><button data-term="内存、带宽与存储容量"># 内存、带宽与存储容量</button><button data-term="SA8295P"># SA8295P</button><button data-term="LPDDR4X"># LPDDR4X</button><button data-term="Thundercomm"># Thundercomm</button></div></article>
+ <a class="next" href="../posts/cockpit-099.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>099 · SA8775 的 72 TOPS 说法与八路视觉预算</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 达到 67 GB/s 需要的有效利用率</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

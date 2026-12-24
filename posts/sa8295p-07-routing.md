@@ -6,7 +6,7 @@ tags: SA8295P, AAOS, DSP, 音区
 summary: 把 AAOS 的音区、焦点、设备地址与 DSP 混音矩阵放在一起，找出后排音量第一次下降的位置。
 ---
 
-[118 问总目录](sa8295p-00-index.html)　/　第 07 篇　/　[本篇 8 个问题](#part-4)
+[118 篇总目录](sa8295p-00-index.html)　/　第 07 章　/　[本章 8 篇文章](#part-4)
 
 ## 把策略和物理路径画在一起
 
@@ -48,73 +48,39 @@ summary: 把 AAOS 的音区、焦点、设备地址与 DSP 混音矩阵放在一
 
 <details><summary>查看参考答案</summary><p>不能。焦点只解释部分播放决策，还要追踪设备增益、DSP 矩阵、动态处理和功放。</p></details>
 
-## 工程问答
+## 本章技术文章
 
-[031 极越 01 类语音座舱如何验收](#q031)　·　[042 从原型到交付，谁恢复上次音量](#q042)　·　[045 MT2718 与 8295 的语音链怎样对齐](#q045)　·　[053 手机语音交互迁到座舱会多出哪些状态](#q053)　·　[063 四种交互如何避免重复执行](#q063)　·　[077 从 SA8155 升级时怎样测首声](#q077)　·　[085 X9H 与 8295 怎样对比多用户体验](#q085)　·　[089 UIS7870 和 A7870 可以混写吗](#q089)
-
-<h3 id="q031" style="scroll-margin-top:105px;margin-top:2em">031　极越 01 类语音座舱如何验收</h3>
+<h3 id="q031" class="chapter-entry"><a href="cockpit-031.html">031　以极越 01 类座舱为例拆解语音首声时延</a></h3>
 
 以极越 01 这类车机的语音交互为观察对象，先固定软件版本、网络状态与座位。把唤醒反馈、识别完成和结果播报分开计时。
 
-做离线和联网各十次同意图回放。若唤醒反馈不变而播报差异大，检查请求到达和响应返回时间。外部体验不能证明内部芯片分工。
-
-[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　[资料 14](https://source.android.com/docs/automotive/audio/audio-focus)　·　[返回本篇问题](#part-4)
-
-<h3 id="q042" style="scroll-margin-top:105px;margin-top:2em">042　从原型到交付，谁恢复上次音量</h3>
+<h3 id="q042" class="chapter-entry"><a href="cockpit-042.html">042　设备晚到时的音量恢复与默认值覆盖</a></h3>
 
 系统启动时，用户设置、设备枚举和功放初始化可能按不同顺序结束。早到的音量设置可能被后续默认值覆盖。
 
-在隔离台架上让目标设备延迟就绪。记录最后一次设置写入者、音区、设备地址和生效时间。分别测试首次启动、用户切换和休眠恢复。
-
-[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　[资料 20](https://source.android.com/docs/automotive/vhal)　·　[返回本篇问题](#part-4)
-
-<h3 id="q045" style="scroll-margin-top:105px;margin-top:2em">045　MT2718 与 8295 的语音链怎样对齐</h3>
+<h3 id="q045" class="chapter-entry"><a href="cockpit-045.html">045　MT2718 与 8295 语音链路中的时钟漂移</a></h3>
 
 把 MT2718 当作待核对的候选料号。评估语音功能时，先固定麦克风位置、参考信号、算法版本和输入采样率，再核对平台的可用通道。
 
-录制台架事件时间戳，将“唤醒词结束到反馈”与“命令结束到执行”分开。若平台使用不同云服务，单独列出网络条件。
-
-[资料 43](https://www.mediatek.com/zh-cn/products/dimensity-auto/cockpit-platforms)　[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　·　[返回本篇问题](#part-4)
-
-<h3 id="q053" style="scroll-margin-top:105px;margin-top:2em">053　手机语音交互迁到座舱会多出哪些状态</h3>
+<h3 id="q053" class="chapter-entry"><a href="cockpit-053.html">053　手机语音交互扩展到多座区后的状态组合</a></h3>
 
 车内语音既要区分座位和音区，又要处理导航播报、电话和休眠恢复。只测试单用户前台交互会漏掉跨区问题。
 
-建立“谁发起、谁听见、哪路可中断”三列表。对前排发令和后排发令分别回放同一意图，验证结果是否落到预期设备。
-
-[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　[资料 14](https://source.android.com/docs/automotive/audio/audio-focus)　·　[返回本篇问题](#part-4)
-
-<h3 id="q063" style="scroll-margin-top:105px;margin-top:2em">063　四种交互如何避免重复执行</h3>
+<h3 id="q063" class="chapter-entry"><a href="cockpit-063.html">063　语音、触屏、旋钮和手势并发时的操作顺序</a></h3>
 
 语音、触控、手势和实体按键都可能改变同一设置。把来源、目标、动作和状态版本记录在一起，先分清绝对值设置与增量调整。
 
-语音要求音量设为 12，旋钮又增加一格。用模拟事件交换两者的到达顺序，检查界面、播报和最终设备值是否遵循相同的优先级约定。
-
-[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　[资料 14](https://source.android.com/docs/automotive/audio/audio-focus)　[资料 20](https://source.android.com/docs/automotive/vhal)　·　[返回本篇问题](#part-4)
-
-<h3 id="q077" style="scroll-margin-top:105px;margin-top:2em">077　从 SA8155 升级时怎样测首声</h3>
+<h3 id="q077" class="chapter-entry"><a href="cockpit-077.html">077　从 SA8155 升级后首写提前而首声不变的原因</a></h3>
 
 点下播放到第一次听见声音，可能包含应用准备、焦点等待、设备打开和静音解除。升级前后采用同一段本地测试素材，排除网络下载。
 
-记录首次写入与实际端点输出的相对时间。若应用已经提前 80 ms 写入，首声却只提前 10 ms，继续分解后级等待。
-
-[资料 28](https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/qul7413_sa8155_productbrief_r4.pdf)　[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 14](https://source.android.com/docs/automotive/audio/audio-focus)　·　[返回本篇问题](#part-4)
-
-<h3 id="q085" style="scroll-margin-top:105px;margin-top:2em">085　X9H 与 8295 怎样对比多用户体验</h3>
+<h3 id="q085" class="chapter-entry"><a href="cockpit-085.html">085　芯驰 X9H 与 8295 的多用户音区切换测试</a></h3>
 
 先按芯驰 X9 系列资料确认候选型号对应的开发套件，再设计前后排同时使用的场景。界面响应、音区独立性和用户状态恢复分别计分。
 
-模拟后排切换用户，前排保持导航。记录焦点变化、错误路由和界面重建次数。若两台设备的音频拓扑不同，写清比较范围。
-
-[资料 45](https://www.semidrive.com/product/X9-processor)　[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　·　[返回本篇问题](#part-4)
-
-<h3 id="q089" style="scroll-margin-top:105px;margin-top:2em">089　UIS7870 和 A7870 可以混写吗</h3>
+<h3 id="q089" class="chapter-entry"><a href="cockpit-089.html">089　UIS7870 与 A7870 的型号核对及音量恢复回放</a></h3>
 
 紫光展锐公开座舱页面使用 A7870 名称。若候选清单写 UIS7870，在确认订货号、板卡与软件包之前，保留两个称谓，避免跨产品套用资料。
-
-与 SA8295P 做音响体验对照时，使用同一音区脚本，分别记录冷启动首次有声、导航压低和通话结束恢复，避免用芯片名称代替结果。
-
-[资料 44](https://www.unisoc.com/cn/product/SmartCar/A7870)　[资料 13](https://source.android.com/docs/automotive/audio/audio-policy-configuration)　·　[返回本篇问题](#part-4)
 
 ## 资料与适用范围
 
@@ -131,4 +97,4 @@ summary: 把 AAOS 的音区、焦点、设备地址与 DSP 混音矩阵放在一
 - [44　紫光展锐｜A7870 产品页](https://www.unisoc.com/cn/product/SmartCar/A7870)
 - [45　芯驰科技｜X9 智舱处理器](https://www.semidrive.com/product/X9-processor)
 
-[返回 118 问总目录](sa8295p-00-index.html)
+[返回 118 篇总目录](sa8295p-00-index.html)

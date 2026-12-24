@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>061 · 用数字标记定位音频接口的位对齐偏差 · 座舱手记</title><meta name="description" content="一张外围框图看起来像从左到右的音频链，但时钟可能由接收端提供。给数据、位时钟、帧同步分别标箭头，避免把数据方向误当作时钟方向。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-061.html"><meta property="og:type" content="article"><meta property="og:title" content="061 · 用数字标记定位音频接口的位对齐偏差 · 座舱手记"><meta property="og:description" content="一张外围框图看起来像从左到右的音频链，但时钟可能由接收端提供。给数据、位时钟、帧同步分别标箭头，避免把数据方向误当作时钟方向。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-061.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E9%9F%B3%E9%A2%91%E4%B8%8E%E4%BA%A4%E4%BA%92"><span class="chip">音频与交互</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>061 · 用数字标记定位音频接口的位对齐偏差</h1><div class="summary">一张外围框图看起来像从左到右的音频链，但时钟可能由接收端提供。给数据、位时钟、帧同步分别标箭头，避免把数据方向误当作时钟方向。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-06-tdm.html#q061">第 06 章　数字音频与外围器件</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-061.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-061.svg" alt="位时钟与串行数据的汇合关系" width="940" height="340"></a><figcaption>图 061　位时钟与串行数据的汇合关系 · 分析示意</figcaption></figure><p>以一个只在最高位出现标记的样本测试对齐。若接收窗口早一拍且补入零，有效位会向低位移动。总线频率和每帧周期数可能全部正常，单靠频率计无法发现这一位的误差。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://www.kernel.org/doc/html/latest/sound/soc/machine.html">ALSA SoC｜板级驱动</a></strong></p>
+<p>ASoC 板级驱动负责把处理器端与编解码器端的接口组合起来。查看声卡配置时，首先要区分谁提供时钟、谁传输样本，以及两端采用什么帧格式。</p>
+<p>用一张表写明每根线的唯一驱动端和接收端。恢复后只有数据端就绪、时钟源仍在等待时，先确认两端的就绪依赖。</p>
+<h2 id="part-3">实算 · 右移后的数字样本值</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为错开位数，y 为接收标记值，z 为原值占比（%）。</p>
+<pre><code class="language-python">for x in [0, 1, 2, 4]:
+    y = 16384&gt;&gt;x
+    z = 100*y/16384
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">错开位数</th>
+<th align="right">接收标记值</th>
+<th align="right">原值占比（%）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right">16384</td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">8192</td>
+<td align="right">50</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">4096</td>
+<td align="right">25</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">1024</td>
+<td align="right">6.25</td>
+</tr>
+</tbody></table></div>
+<p>把 0x4000 作为无符号数字标记。右移一位后只剩 0x2000。真实带符号数据还可能发生符号位变化，因此先在离线数字样本中比较位图，再核对帧首边沿。</p>
+<h2 id="part-4">现场复核</h2>
+<p>先送低位和高位均有特征的测试字，在接收端用十六进制对照。若只有最高位丢失，另查有符号扩展。若每个声道都稳定错开一位，再对齐帧同步边沿和第一位数据的定义，区分时序模式。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://www.kernel.org/doc/html/latest/sound/soc/machine.html">72　ALSA SoC｜板级驱动</a></li>
+<li><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">01　Thundercomm｜SA8295P 开发平台规格</a></li>
+<li><a href="https://docs.kernel.org/sound/soc/clocking.html">11　ALSA SoC｜数字音频时钟</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-058.html">058　从数字输入到功放的六级音频排查</a>　·　<a href="cockpit-104.html">104　从音频时钟晚到定位首段无声</a></p>
+</div><div class="tags"><button data-term="数字音频与外围器件"># 数字音频与外围器件</button><button data-term="ALSA SoC"># ALSA SoC</button></div></article>
+ <a class="next" href="../posts/cockpit-062.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>062 · MIPI RAW10 图像的行跨度与错行定位</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 右移后的数字样本值</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

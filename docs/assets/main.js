@@ -19,7 +19,7 @@ one('.theme').onclick = () => {
 const dialog = one('#search')
 const input = one('#search input')
 const results = one('#results')
-const posts = JSON.parse(one('#data').textContent)
+const posts = window.cockpitSearch || []
 function search() {
   const clean = s => s.toLowerCase().normalize('NFKC')
   const terms = clean(input.value.trim()).split(/\s+/)
@@ -77,10 +77,33 @@ const articles=one('#articles')
 if(articles){
   const buttons=all('[data-category]')
   const items=all('[data-cat]')
+  const more = document.createElement('button')
+  more.type='button'
+  more.className='more-posts'
+  articles.append(more)
+  let limit=12
+  function display(category){
+    let count=0
+    for(const item of items){
+      const match=!category||item.dataset.cat===category
+      item.hidden=!match||++count>limit
+    }
+    more.hidden=count<=limit
+    more.textContent='继续浏览 · 还有 '+Math.max(0,count-limit)+' 篇'
+  }
+  more.onclick=()=>{
+    limit+=12
+    const next=items.find(item=>item.hidden&&(!chosen||item.dataset.cat===chosen))
+    display(chosen)
+    if(next)next.querySelector('a').focus({preventScroll:true})
+  }
+  let chosen=''
   function filter(){
     const selected=new URLSearchParams(location.hash.slice(1)).get('topic')
     const category=buttons.find(b=>b.dataset.category===selected)?.dataset.category||''
-    for(const item of items)item.hidden=!!category&&category!==item.dataset.cat
+    if(category!==chosen)limit=12
+    chosen=category
+    display(category)
     for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn.dataset.category===category))
     const nav=all('#nav a')
     nav[0].removeAttribute('aria-current')

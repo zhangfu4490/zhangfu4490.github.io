@@ -6,6 +6,8 @@
 
 ## 文章与工具
 
+[智能座舱芯片与域控联调 · 118 篇技术文章](https://zhangfu4490.github.io/posts/sa8295p-00-index.html) 按 12 个主题组织。每篇配架构图、公开案例、Python 算例和结果表。架构图保存在 `docs/assets/architecture/`。
+
 [CPU 占用率怎么算？从单核到整机](https://zhangfu4490.github.io/posts/cpu-usage.html) 随文附带 [CPU 占用率计算器](https://zhangfu4490.github.io/posts/cpu-usage.html#cpu)。输入在浏览器本地处理，无需上传日志。计算器初始为空，点击“代入文中算例”可复算公式。
 
 ## 添加手记

@@ -6,7 +6,7 @@ tags: SA8295P, AAOS, 电源管理, 唤醒
 summary: 用同一次唤醒事件对齐控制器、系统和屏幕。将 300 ms 差异拆成恢复、提交、出光三段，找出最值得补充观测的位置。
 ---
 
-[118 问总目录](sa8295p-00-index.html)　/　第 02 篇　/　[本篇 9 个问题](#part-4)
+[118 篇总目录](sa8295p-00-index.html)　/　第 02 章　/　[本章 9 篇文章](#part-4)
 
 ## 用同一只钟量一次完整体验
 
@@ -47,81 +47,43 @@ summary: 用同一次唤醒事件对齐控制器、系统和屏幕。将 300 ms 
 
 <details><summary>查看参考答案</summary><p>提交到可见变成 505 ms，比原 B 多 50 ms。端到端未改善，单看提交点会误报收益。</p></details>
 
-## 工程问答
+## 本章技术文章
 
-[001 从输入功率反推电源余量](#q001)　·　[018 上电时序应该从哪里计时](#q018)　·　[046 从板上器件追出电源树](#q046)　·　[051 多颗 PMIC 的电流能否简单相加](#q051)　·　[074 TC397 与主系统怎样确认唤醒](#q074)　·　[094 8295、Orin 和 R-Car 怎样比较电源完整性](#q094)　·　[101 PMM8650AU 供电方案如何复核](#q101)　·　[103 QAM8775P 上下电为何要分图](#q103)　·　[105 三个电源信号名称能说明什么](#q105)
-
-<h3 id="q001" style="scroll-margin-top:105px;margin-top:2em">001　从输入功率反推电源余量</h3>
+<h3 id="q001" class="chapter-entry"><a href="cockpit-001.html">001　SA8295P 低压供电下的电流与线束损耗</a></h3>
 
 开发板的典型输入电压只描述供电入口。做整机预算时，把模组、屏幕、功放和外设按电源轨分开，峰值持续多久也要记。
 
-假设负载为 24 W，转换效率 90%，12 V 端约取 2.22 A。若输入降到 9 V 且效率不变，电流升至 2.96 A。再用实际效率曲线修正。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 42](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)　·　[返回本篇问题](#part-4)
-
-<h3 id="q018" style="scroll-margin-top:105px;margin-top:2em">018　上电时序应该从哪里计时</h3>
+<h3 id="q018" class="chapter-entry"><a href="cockpit-018.html">018　用两路就绪信号重建上电时间线</a></h3>
 
 电源轨稳定、复位释放、引导程序运行和应用可见属于不同阶段。先按板级资料画出依赖关系，不能从应用日志倒推出每根电源脚的时序。
 
-用已有台架记录标出请求、就绪和响应三个边沿。若请求提前而就绪没变，先核对上游依赖和等待窗口，保留原始测量误差。
-
-[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 04](https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html)　[资料 47](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)　·　[返回本篇问题](#part-4)
-
-<h3 id="q046" style="scroll-margin-top:105px;margin-top:2em">046　从板上器件追出电源树</h3>
+<h3 id="q046" class="chapter-entry"><a href="cockpit-046.html">046　从板级器件追踪共享电源轨的消费者</a></h3>
 
 一次板卡分析先根据公开框图和授权物料清单划出电源入口、转换级、负载和使能来源。相邻器件并不一定属于同一电源轨。
 
-用一张表记录上游电源、使能条件、就绪反馈和下游负载。两个器件的上游相同时，检查恢复其中一个会不会同时影响另一个。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 47](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)　·　[返回本篇问题](#part-4)
-
-<h3 id="q051" style="scroll-margin-top:105px;margin-top:2em">051　多颗 PMIC 的电流能否简单相加</h3>
+<h3 id="q051" class="chapter-entry"><a href="cockpit-051.html">051　多颗 PMIC 级联时的电流折算与损耗</a></h3>
 
 不同电压轨的电流直接相加没有给出输入功率。需要先分别乘以各轨电压，再计入转换效率和同步峰值。
 
-假设两条独立输出分别是 1 V × 4 A 和 1.8 V × 2 A，合计 7.6 W。以 90% 总效率估计，上游需约 8.44 W。此处不代表模组电压定值。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 42](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)　·　[返回本篇问题](#part-4)
-
-<h3 id="q074" style="scroll-margin-top:105px;margin-top:2em">074　TC397 与主系统怎样确认唤醒</h3>
+<h3 id="q074" class="chapter-entry"><a href="cockpit-074.html">074　TC397 与主机唤醒的分阶段确认</a></h3>
 
 在候选方案中，把唤醒请求、系统已恢复、应用可服务设计成三个独立状态。MCU 收到第一条确认时，用户界面可能仍在准备。
 
-用三种合成日志回放应答正常、应答迟到和重复应答。以事件编号配对，防止上次恢复的回报误触发本轮状态变化。
-
-[资料 01](https://www.thundercomm.com/product/sa8295p-automotive-development-platform/)　[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 30](https://www.infineon.com/assets/row/public/documents/10/44/infineon-applicationkitmanual-tc3x7-usermanual-en.pdf)　·　[返回本篇问题](#part-4)
-
-<h3 id="q094" style="scroll-margin-top:105px;margin-top:2em">094　8295、Orin 和 R-Car 怎样比较电源完整性</h3>
+<h3 id="q094" class="chapter-entry"><a href="cockpit-094.html">094　8295、Orin 与 R-Car 的电源完整性预算</a></h3>
 
 跨平台比较电源分配网络时，先统一允许的电压波动、负载阶跃和观察频段。量测参考点不同，会把连接路径上的压降混进结果。
 
-教学算例中，若允许变化 30 mV、负载阶跃 3 A，简化目标阻抗为 10 mΩ。实际还要分配直流误差、纹波和瞬态预算。
-
-[资料 42](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)　[资料 39](https://www.renesas.com/en/products/automotive-products/automotive-system-chips-socs)　[资料 32](https://developer.nvidia.com/drive/agx/)　·　[返回本篇问题](#part-4)
-
-<h3 id="q101" style="scroll-margin-top:105px;margin-top:2em">101　PMM8650AU 供电方案如何复核</h3>
+<h3 id="q101" class="chapter-entry"><a href="cockpit-101.html">101　从 Ride 设备树复核 PMM8650AU 供电假设</a></h3>
 
 看到 PMM8650AU 与 SA8775P 并列时，先查目标板的物料版本与电源网表。公开开发平台的整板输入范围无法确认每颗 PMIC 的型号、输出与连接方式。
 
-将各路稳压器的输入、输出、使能源、负载和状态读回对应起来。凡未获得器件版本依据的电压和时序，只列核对项，不填推荐值。
-
-[资料 25](https://www.thundercomm.com/product/sa8255p-sa8775p-automotive-development-platform/)　[资料 47](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)　·　[返回本篇问题](#part-4)
-
-<h3 id="q103" style="scroll-margin-top:105px;margin-top:2em">103　QAM8775P 上下电为何要分图</h3>
+<h3 id="q103" class="chapter-entry"><a href="cockpit-103.html">103　QAM8775P 启动、关机与挂起的状态依赖</a></h3>
 
 启动要求依赖先满足，关闭时还会遇到存储收尾、外设应答和待机状态保留。把启动过程倒放，容易漏掉这些条件。
 
-对指定板卡分别画唤醒、完全关机和挂起三张状态表。用批准的测试记录核对每次状态迁移的触发者与完成标志，不给出未经核实的延时值。
-
-[资料 25](https://www.thundercomm.com/product/sa8255p-sa8775p-automotive-development-platform/)　[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 47](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)　·　[返回本篇问题](#part-4)
-
-<h3 id="q105" style="scroll-margin-top:105px;margin-top:2em">105　三个电源信号名称能说明什么</h3>
+<h3 id="q105" class="chapter-entry"><a href="cockpit-105.html">105　PM_PWR_EN_N、PMS_ENABLE 与 PM_RESIN_N 的极性核查</a></h3>
 
 PM_PWR_EN_N、PMS_ENABLE、PM_RESIN_N 这样的网名只能提供线索。后缀可能暗示设计约定，板上反相、上拉电源域和器件版本都会改变实际判断。
-
-按授权原理图核查驱动端、接收端、逻辑极性、默认状态和电平域。在信息不全时只读已有记录，不据名称施加电平或修改时序。
-
-[资料 03](https://source.android.com/docs/automotive/power/power)　[资料 47](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)　·　[返回本篇问题](#part-4)
 
 ## 资料与适用范围
 
@@ -137,4 +99,4 @@ PM_PWR_EN_N、PMS_ENABLE、PM_RESIN_N 这样的网名只能提供线索。后缀
 - [42　TI｜电源分配网络分析](https://www.ti.com/lit/an/swpa222a/swpa222a.pdf)
 - [47　Linux｜稳压器框架](https://www.kernel.org/doc/html/latest/power/regulator/overview.html)
 
-[返回 118 问总目录](sa8295p-00-index.html)
+[返回 118 篇总目录](sa8295p-00-index.html)

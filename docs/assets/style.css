@@ -102,6 +102,14 @@ footer{color:var(--muted);font-size:13px}
 .prose strong{color:var(--ink)}
 .prose a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--muted)}
 .prose img{max-width:100%}
+.prose .arch{margin:24px 0}
+.prose .arch img{display:block;width:100%;height:auto;border-radius:4px}
+.prose .arch a{display:block;cursor:zoom-in}
+.prose .arch figcaption{margin-top:7px;font:14px/1.65 var(--mono);color:var(--muted);text-align:center}
+.chapter-entry{scroll-margin-top:105px;margin-top:2em;font-size:20px}
+.more-posts{display:block;margin:28px auto;padding:10px 26px;color:var(--ink);border:1px solid var(--line);border-radius:3px}
+.more-posts:hover{background:var(--soft)}
+@media print{.more-posts{display:none}}
 .prose :not(pre)>code{font: .91em var(--mono);background:var(--soft);color:var(--ink);padding:2px 5px;border-radius:3px}
 pre{position:relative;background:#202020;color:#eee;font:14px/1.85 var(--mono);padding:39px 20px 19px;border-radius:3px;overflow:auto}
 pre code{font:inherit}

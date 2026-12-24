@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>087 · TC397 状态同步中的偶数次变化与漏报 · 座舱手记</title><meta name="description" content="主系统恢复期间，MCU 可能已保存新状态，应用却沿用暂停前的缓存。用事件版本和有效期区分当前状态、最近一次有效状态和未知状态。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://zhangfu4490.github.io/posts/cockpit-087.html"><meta property="og:type" content="article"><meta property="og:title" content="087 · TC397 状态同步中的偶数次变化与漏报 · 座舱手记"><meta property="og:description" content="主系统恢复期间，MCU 可能已保存新状态，应用却沿用暂停前的缓存。用事件版本和有效期区分当前状态、最近一次有效状态和未知状态。"><meta property="og:url" content="https://zhangfu4490.github.io/posts/cockpit-087.html">
+<link rel="alternate" type="application/rss+xml" title="座舱手记" href="../feed.xml">
+<link rel="icon" href="../assets/logo.svg?v=ink118b" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ink-theme')==='dark'?'dark':'light'}catch{}</script>
+<link rel="stylesheet" href="../assets/style.css?v=ink118b"><script defer src="../assets/search.js?v=ink118b"></script><script defer src="../assets/main.js?v=ink118b"></script></head>
+<body data-root="../"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="wrap bar"><a class="brand" href="../index.html"><img width="36" height="36" src="../assets/logo.svg?v=ink118b" alt="">zhangfu4490</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a href="../index.html#articles" aria-current="page">文章</a><a href="../archive.html">归档</a><a href="../about.html">关于</a></nav>
+<div class="controls">
+<button class="find" aria-label="搜索文章" aria-haspopup="dialog"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button>
+<button class="theme" aria-label="切换深浅主题"><svg class="ico moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9.1 9.1 0 0 1-10-10A9 9 0 1 0 21 13Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<a class="profile" href="https://github.com/zhangfu4490" aria-label="GitHub 个人主页"><svg class="ico github" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.04 11.04 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.15c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button class="menuBtn" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg class="ico menu" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header><main id="main"><div class="reading"><div class="post">
+ <a class="backlink" href="../index.html#articles"><svg class="ico back" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> 文章列表</a>
+ <article><div class="meta"><a href="../index.html#topic=%E8%BD%A6%E8%BA%AB%E4%B8%8E%E5%9F%9F%E6%8E%A7"><span class="chip">车身与域控</span></a><time datetime="2026-12-24">2026.12.24</time><i></i>2 分钟阅读</div>
+ <h1>087 · TC397 状态同步中的偶数次变化与漏报</h1><div class="summary">主系统恢复期间，MCU 可能已保存新状态，应用却沿用暂停前的缓存。用事件版本和有效期区分当前状态、最近一次有效状态和未知状态。</div>
+ <div class="prose"><p><a href="sa8295p-00-index.html">118 篇总目录</a>　/　<a href="sa8295p-09-vehicle.html#q087">第 09 章　车身网络与舱驾分工</a></p>
+<h2 id="part-1">架构与依赖关系</h2>
+<figure class="arch"><a href="../assets/architecture/cockpit-087.svg" aria-label="放大查看架构图"><img src="../assets/architecture/cockpit-087.svg" alt="从TC397采样到座舱显示" width="940" height="340"></a><figcaption>图 087　从TC397采样到座舱显示 · 分析示意</figcaption></figure><p>给一个二值状态设置初始值为关。休眠时每发生一次翻转就递增版本号。恢复时同时比较值和版本差，观察哪些变化会被只比较当前值的逻辑遗漏。</p>
+<h2 id="part-2">公开案例与验证思路</h2>
+<p><strong><a href="https://source.android.com/docs/automotive/vhal">AOSP｜车载硬件抽象层 VHAL</a></strong></p>
+<p>Android VHAL 将车辆状态建模为属性。通过当前值恢复界面可以满足展示场景，但只看最新值无法还原休眠期间发生了多少次中间变化。</p>
+<p>仿真一次主系统休眠期间的状态往返变化。即使前后值相同，序列号也应体现中间事件是否被处理。按业务需求决定是否回放历史。</p>
+<h2 id="part-3">实算 · 状态恢复时遗漏的翻转次数</h2>
+<p>下表是教学算例，数值由以下 Python 3 程序计算。x 为休眠翻转次数，y 为恢复值，z 为只看值漏掉次数。</p>
+<pre><code class="language-python">for x in [0, 1, 2, 5, 8]:
+    y = x%2
+    z = x-y
+    print(x, round(y, 4), round(z, 4))
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">休眠翻转次数</th>
+<th align="right">恢复值</th>
+<th align="right">只看值漏掉次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td align="right">1</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td align="right">0</td>
+<td align="right">8</td>
+</tr>
+</tbody></table></div>
+<p>翻转八次后仍回到关，按值判断会认为没有事件。若业务需要追踪次数，应保存计数和启动代号。涉及多区域时分别编号，避免把另一门区的更新算入本区。</p>
+<h2 id="part-4">现场复核</h2>
+<p>在主系统休眠期间模拟开、关、再开、再关，最后一次值与起点相同。恢复后若只需要显示当前位置，快照可能已足够。若要统计操作次数，必须取回事件计数或历史队列，不能根据最终开关值还原。</p>
+<h2 id="part-5">技术资料与延伸阅读</h2>
+<ul>
+<li><a href="https://source.android.com/docs/automotive/vhal">20　AOSP｜车载硬件抽象层 VHAL</a></li>
+<li><a href="https://www.thundercomm.com/product/sa8295p-automotive-development-platform/">01　Thundercomm｜SA8295P 开发平台规格</a></li>
+<li><a href="https://www.infineon.com/assets/row/public/documents/10/44/infineon-applicationkitmanual-tc3x7-usermanual-en.pdf">30　Infineon｜TC3X7 开发套件</a></li>
+</ul>
+<p><strong>同章阅读</strong>　<a href="cockpit-021.html">021　征程 5 结果叠加中的裁切、缩放与镜像</a>　·　<a href="cockpit-020.html">020　Orin X、8295 与 TC397 之间的消息时效</a></p>
+</div><div class="tags"><button data-term="车身网络与舱驾分工"># 车身网络与舱驾分工</button><button data-term="TC397"># TC397</button><button data-term="MCU"># MCU</button><button data-term="Android"># Android</button></div></article>
+ <a class="next" href="../posts/cockpit-088.html"><small>接着读 <svg class="ico right" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></small><strong>088 · 从模型完成量估算加速后端的有效吞吐</strong></a></div>
+ <aside><b>本篇目录</b><a href="#part-1">架构与依赖关系</a><a href="#part-2">公开案例与验证思路</a><a href="#part-3">实算 · 状态恢复时遗漏的翻转次数</a><a href="#part-4">现场复核</a><a href="#part-5">技术资料与延伸阅读</a></aside></div></main>
+<footer><div class="wrap foot"><span>© 2026 zhangfu4490</span><div><a href="https://github.com/zhangfu4490">GitHub <svg class="ico out" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="../feed.xml"><svg class="ico rss" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1.6" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg> RSS 订阅</a><a href="#main">回到顶部 ↑</a></div></div></footer>
+<dialog id="search" aria-label="搜索文章"><div class="query"><svg class="ico search" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="输入搜索词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>
